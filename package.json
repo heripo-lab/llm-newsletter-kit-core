@@ -49,33 +49,33 @@
   "author": "kimhongyeon",
   "license": "Apache-2.0",
   "dependencies": {
-    "@langchain/core": "^1.5.0",
-    "ai": "^7.0.179",
+    "@langchain/core": "^1.5.1",
+    "ai": "^7.0.184",
     "es-toolkit": "^1.53.2",
     "jsdom": "^31.0.1",
     "juice": "^12.2.6",
-    "safe-markdown2html": "^1.0.20",
+    "safe-markdown2html": "^1.0.22",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@ai-sdk/anthropic": "^4.0.107",
-    "@ai-sdk/google": "^4.0.124",
-    "@ai-sdk/openai": "^4.0.122",
-    "@ai-sdk/togetherai": "^3.0.96",
+    "@ai-sdk/anthropic": "^4.0.111",
+    "@ai-sdk/google": "^4.0.128",
+    "@ai-sdk/openai": "^4.0.125",
+    "@ai-sdk/togetherai": "^3.0.98",
     "@eslint/js": "^10.0.1",
-    "@oxc-node/core": "^1.0.2",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@oxc-node/core": "^1.0.3",
+    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
     "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.1.1",
-    "@vitest/expect": "^5.1.1",
-    "eslint": "^10.15.0",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/expect": "^5.1.2",
+    "eslint": "^10.16.0",
     "eslint-plugin-unused-imports": "^4.4.1",
     "prettier": "^3.10.1",
     "tsdown": "0.23.7",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0",
-    "vitest": "^5.1.1"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   },
   "repository": {
     "type": "git",
@@ -116,7 +116,7 @@
     "fsevents@2.3.3": true
   },
   "overrides": {
-    "minimatch": "^11.0.3",
+    "minimatch": "^11.0.9",
     "glob": "^14.0.3"
   }
 }
