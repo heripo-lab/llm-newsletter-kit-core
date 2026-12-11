@@ -77,6 +77,18 @@ npm i @llm-newsletter-kit/core
 
 The default crawler uses Node.js's built-in `fetch()`, whose bundled undici is updated with Node.js itself. These minimum versions include the fix for [GHSA-xjj6-f33q-929c](https://github.com/advisories/GHSA-xjj6-f33q-929c). Keep your runtime on current security patches; `npm audit` checks npm dependencies and does not audit Node.js itself.
 
+`juice` (used to inline the newsletter CSS) reaches `css-what` through `cheerio` → `cheerio-select`, and the latest `cheerio-select` (2.1.0) still requires `css-what` 6, which has no fix for [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4), [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942), and [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff). npm applies `overrides` only from the root project, so the override in this package does not reach your install. Add it to your application's `package.json` until `cheerio-select` accepts `css-what` 8.1 or later:
+
+```json
+{
+  "overrides": {
+    "css-what": "^8.1.0"
+  }
+}
+```
+
+The 8.x API that `cheerio-select` and `css-select` use is unchanged, and this repository's tests and builds run with it. Without the override, `npm audit --omit=dev` in your application reports these advisories.
+
 ## Quick Start
 
 Install the OpenAI adapter for this example:
