@@ -255,7 +255,7 @@ const htmlTemplate = {
 };
 ```
 
-The rendering pipeline adds horizontal rules before H2 sections where needed, converts Markdown with `safe-markdown2html` using a JSDOM window (link targets, malformed URL/bold repairs, and strikethrough conversion enabled), inserts the result into the template, then inlines CSS with `juice`. The saved Markdown remains the generated Markdown; `htmlBody` contains the final email HTML.
+The rendering pipeline adds horizontal rules before H2 sections where needed, converts Markdown with `safe-markdown2html` using a JSDOM window (link targets, malformed URL/bold repairs, and strikethrough conversion enabled; `<style>` elements, `style` attributes, and form controls in the generated Markdown are removed), inserts the result into the template, then inlines CSS with `juice`. The saved Markdown remains the generated Markdown; `htmlBody` contains the final email HTML.
 
 ### Retries, logging, and task lifecycle
 
