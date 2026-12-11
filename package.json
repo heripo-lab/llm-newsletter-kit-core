@@ -116,7 +116,6 @@
     "fsevents@2.3.3": true
   },
   "overrides": {
-    "minimatch": "^11.0.9",
-    "glob": "^14.0.3"
+    "css-what": "^8.1.0"
   }
 }
