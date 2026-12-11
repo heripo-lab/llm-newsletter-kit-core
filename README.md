@@ -258,7 +258,7 @@ The default scoring and generation prompts compare deadlines/events against the 
 
 ### HTML templates
 
-`htmlTemplate` is an object containing `html` and optional `markers`, not a callback. The default placeholders are **`{{title}}` and `{{content}}`**, and all occurrences are replaced in the core pipeline. `{{title}}` is inserted HTML-escaped (`&`, `<`, `>`, `"`, `'`), so it is safe in text and quoted attribute positions such as `<title>` or `alt="{{title}}"`; the saved `title`, preview subject, and plain-text summary keep the unescaped string. Inserted values are not rescanned for placeholders. For custom placeholders:
+`htmlTemplate` is an object containing `html` and optional `markers`, not a callback. The default placeholders are **`{{title}}` and `{{content}}`**, and all occurrences are replaced in the core pipeline. `{{title}}` is inserted HTML-escaped (`&`, `<`, `>`, `"`, `'`). That makes it safe only in element text (such as `<h1>` or `<title>`) and in quoted plain-text attributes (such as `alt="{{title}}"`); do not place it in URL attributes (`href`, `src`), event handler attributes, or `<style>`/`<script>` contexts. The saved `title`, preview subject, and plain-text summary keep the unescaped string. Inserted values are not rescanned for placeholders, and if the title and content markers are the same, the title is inserted. For custom placeholders:
 
 ```ts
 const htmlTemplate = {

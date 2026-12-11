@@ -330,5 +330,15 @@ describe('ContentGenerateChain', () => {
         '<h1>Title {{a.c}}</h1><div>Body {{a.t}} {{a.c}}</div>',
       );
     });
+
+    test('inserts the escaped title when the title and content markers are the same', async () => {
+      const { result } = await renderWith(
+        '<h1>{{content}}</h1>',
+        { title: 'A & B', content: '<p>body</p>' },
+        { title: 'content', content: 'content' },
+      );
+
+      expect(result.html).toBe('<h1>A &amp; B</h1>');
+    });
   });
 });

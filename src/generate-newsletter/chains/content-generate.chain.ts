@@ -201,20 +201,21 @@ export default class ContentGenerateChain<TaskId> extends Chain<
         const titlePlaceholder = `{{${markers.title}}}`;
         const contentPlaceholder = `{{${markers.content}}}`;
         // The title comes from LLM output over crawled pages, so it is
-        // untrusted: escape it for both text and attribute positions.
-        const replacements = new Map([
-          [titlePlaceholder, escape(coreContent.title)],
-          [
-            contentPlaceholder,
-            safeMarkdown2Html(ensureHrBeforeH2(coreContent.content), {
-              window: new JSDOM('').window,
-              linkTargetBlank: true,
-              fixMalformedUrls: true,
-              fixBoldSyntax: true,
-              convertStrikethrough: true,
-            }),
-          ],
-        ]);
+        // untrusted. HTML escaping makes it safe in element text and in
+        // quoted plain-text attributes (e.g. alt, title) only; it does not
+        // make it safe in URL attributes (href, src), event handlers, or
+        // style/script contexts.
+        const title = escape(coreContent.title);
+        const content = safeMarkdown2Html(
+          ensureHrBeforeH2(coreContent.content),
+          {
+            window: new JSDOM('').window,
+            linkTargetBlank: true,
+            fixMalformedUrls: true,
+            fixBoldSyntax: true,
+            convertStrikethrough: true,
+          },
+        );
         const placeholderPattern = new RegExp(
           [titlePlaceholder, contentPlaceholder].map(escapeRegExp).join('|'),
           'g',
@@ -222,8 +223,10 @@ export default class ContentGenerateChain<TaskId> extends Chain<
 
         // Single pass with a function replacer: inserted values are never
         // rescanned for placeholders, and `$&`-style sequences stay literal.
+        // If both markers are the same, the title wins, as it did when the
+        // title was replaced first.
         return html.replace(placeholderPattern, (placeholder) =>
-          replacements.get(placeholder)!,
+          placeholder === titlePlaceholder ? title : content,
         );
       },
     );
