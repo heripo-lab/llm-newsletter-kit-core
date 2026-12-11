@@ -54,7 +54,7 @@
     "es-toolkit": "^1.53.2",
     "jsdom": "^31.0.1",
     "juice": "^12.2.6",
-    "safe-markdown2html": "^1.0.22",
+    "safe-markdown2html": "^1.0.23",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -116,7 +116,6 @@
     "fsevents@2.3.3": true
   },
   "overrides": {
-    "minimatch": "^11.0.9",
-    "glob": "^14.0.3"
+    "css-what": "^8.1.0"
   }
 }
