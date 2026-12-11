@@ -3,7 +3,7 @@ import type { ContentGenerateProvider } from '../models/interfaces';
 import type { RequiredHtmlTemplate } from '../models/template';
 
 import { RunnablePassthrough } from '@langchain/core/runnables';
-import { pick } from 'es-toolkit';
+import { escape, escapeRegExp, pick } from 'es-toolkit';
 import { JSDOM } from 'jsdom';
 import juice from 'juice';
 import safeMarkdown2Html from 'safe-markdown2html';
@@ -197,13 +197,15 @@ export default class ContentGenerateChain<TaskId> extends Chain<
           return null;
         }
 
-        return this.htmlTemplate.html
-          .replaceAll(
-            `{{${this.htmlTemplate.markers.title}}}`,
-            coreContent.title,
-          )
-          .replaceAll(
-            `{{${this.htmlTemplate.markers.content}}}`,
+        const { html, markers } = this.htmlTemplate;
+        const titlePlaceholder = `{{${markers.title}}}`;
+        const contentPlaceholder = `{{${markers.content}}}`;
+        // The title comes from LLM output over crawled pages, so it is
+        // untrusted: escape it for both text and attribute positions.
+        const replacements = new Map([
+          [titlePlaceholder, escape(coreContent.title)],
+          [
+            contentPlaceholder,
             safeMarkdown2Html(ensureHrBeforeH2(coreContent.content), {
               window: new JSDOM('').window,
               linkTargetBlank: true,
@@ -211,7 +213,18 @@ export default class ContentGenerateChain<TaskId> extends Chain<
               fixBoldSyntax: true,
               convertStrikethrough: true,
             }),
-          );
+          ],
+        ]);
+        const placeholderPattern = new RegExp(
+          [titlePlaceholder, contentPlaceholder].map(escapeRegExp).join('|'),
+          'g',
+        );
+
+        // Single pass with a function replacer: inserted values are never
+        // rescanned for placeholders, and `$&`-style sequences stay literal.
+        return html.replace(placeholderPattern, (placeholder) =>
+          replacements.get(placeholder)!,
+        );
       },
     );
   }

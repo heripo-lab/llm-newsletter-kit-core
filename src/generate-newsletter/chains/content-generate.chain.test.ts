@@ -253,4 +253,82 @@ describe('ContentGenerateChain', () => {
       '<div>Intro\n---\n## Section A\nBody A\n---\n## Section B</div>',
     );
   });
+
+  describe('HTML template rendering', () => {
+    const renderWith = async (
+      html: string,
+      generated: { title: string; content: string },
+      markers?: { title: string; content: string },
+    ) => {
+      const saveNewsletter = vi.fn().mockResolvedValue({ id: 7 });
+      const { chain } = createChain({
+        fetchArticleCandidates: vi.fn().mockResolvedValue(
+          Array.from({ length: 6 }).map((_, i) => ({
+            url: `u${i}`,
+            title: `t${i}`,
+            summary: `s${i}`,
+            importanceScore: 2,
+          })),
+        ),
+        saveNewsletter,
+        htmlTemplate: markers ? { html, markers } : { html },
+      });
+
+      (GenerateNewsletter as any).__setExecuteResult?.(generated);
+
+      const result = await (chain.chain as any).invoke({});
+      return { result, saveNewsletter };
+    };
+
+    test('escapes HTML special characters in the title only where it is inserted', async () => {
+      const title = `<style>h1{}</style><img src=x onerror="alert('x')"> & co`;
+      const { result, saveNewsletter } = await renderWith(
+        '<title>{{title}}</title><h1>{{title}}</h1>{{content}}',
+        { title, content: '<b>body</b>' },
+      );
+
+      const escaped =
+        '&lt;style&gt;h1{}&lt;/style&gt;&lt;img src=x onerror=&quot;alert(&#39;x&#39;)&quot;&gt; &amp; co';
+      expect(result.html).toBe(
+        `<title>${escaped}</title><h1>${escaped}</h1><b>body</b>`,
+      );
+      expect(result.generatedCoreContent.title).toBe(title);
+      expect(saveNewsletter.mock.calls[0][0].newsletter.title).toBe(title);
+    });
+
+    test('keeps the title inside an attribute value', async () => {
+      const { result } = await renderWith(
+        '<img alt="{{title}}" title=\'{{title}}\'>{{content}}',
+        { title: `"><a href="https://evil.example">x</a>'`, content: 'C' },
+      );
+
+      expect(result.html).toBe(
+        '<img alt="&quot;&gt;&lt;a href=&quot;https://evil.example&quot;&gt;x&lt;/a&gt;&#39;" ' +
+          "title='&quot;&gt;&lt;a href=&quot;https://evil.example&quot;&gt;x&lt;/a&gt;&#39;'>C",
+      );
+    });
+
+    test('inserts replacement-pattern sequences in title and content literally', async () => {
+      const { result } = await renderWith(
+        '<h1>{{title}}</h1><div>{{content}}</div>',
+        { title: "Price $& $1 $$ $` $' up", content: "Cost $& $$ $` $'" },
+      );
+
+      expect(result.html).toBe(
+        "<h1>Price $&amp; $1 $$ $` $&#39; up</h1><div>Cost $& $$ $` $'</div>",
+      );
+    });
+
+    test('does not expand placeholders that appear inside inserted values', async () => {
+      const { result } = await renderWith(
+        '<h1>{{a.t}}</h1><div>{{a.c}}</div>',
+        { title: 'Title {{a.c}}', content: 'Body {{a.t}} {{a.c}}' },
+        { title: 'a.t', content: 'a.c' },
+      );
+
+      expect(result.html).toBe(
+        '<h1>Title {{a.c}}</h1><div>Body {{a.t}} {{a.c}}</div>',
+      );
+    });
+  });
 });
