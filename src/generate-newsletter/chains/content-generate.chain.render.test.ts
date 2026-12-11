@@ -31,7 +31,7 @@ p:not(.note) { line-height: 1.5; }
 p:before { content: "x"; }
 </style></head><body><h1>{{title}}</h1>{{content}}</body></html>`;
 
-const renderHtmlBody = async (markdown: string) => {
+const renderHtmlBody = async (markdown: string, title = 'Weekly Brief') => {
   const logger = { debug: vi.fn(), info: vi.fn(), error: vi.fn() } as any;
   const saveNewsletter = vi.fn().mockResolvedValue({ id: 1 });
   const chain = new ContentGenerateChain<{ id: string }>({
@@ -67,7 +67,7 @@ const renderHtmlBody = async (markdown: string) => {
   }
 
   (GenerateNewsletter as any).__setExecuteResult({
-    title: 'Weekly Brief',
+    title,
     content: markdown,
   });
   await (chain.chain as any).invoke({});
@@ -118,5 +118,17 @@ describe('ContentGenerateChain HTML rendering (real renderer)', () => {
     expect(html).toContain('<code>f(**kwargs**)</code>');
     expect(html).toContain('href="https://a.example/**x**"');
     expect(html).toContain('<strong>details</strong>');
+  });
+
+  test('escapes markup in the generated title', async () => {
+    const html = await renderHtmlBody(
+      'Body',
+      '<style>h1 { display: none; }</style><img src=x onerror=alert(1)>',
+    );
+
+    expect(html).not.toMatch(/<(style|img)\b/);
+    expect(html).toContain(
+      '<h1 style="color: #111111;">&lt;style&gt;h1 { display: none; }&lt;/style&gt;&lt;img src=x onerror=alert(1)&gt;</h1>',
+    );
   });
 });
