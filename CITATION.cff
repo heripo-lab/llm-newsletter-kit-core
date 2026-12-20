@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software in research, please cite it using the metadata from this file."
+type: software
+title: "LLM Newsletter Kit: Type-First Extensible Toolkit for Automating LLM-Based Newsletter Creation"
+abstract: "LLM Newsletter Kit is a TypeScript library that automates newsletter creation by orchestrating web crawling, LLM-based article analysis, content generation, and persistence through typed, application-injected providers."
+authors:
+  - family-names: Kim
+    given-names: Hongyeon
+    affiliation: heripo lab
+repository-code: "https://github.com/heripo-lab/llm-newsletter-kit-core"
+url: "https://github.com/heripo-lab/llm-newsletter-kit-core"
+license: Apache-2.0
+keywords:
+  - llm
+  - newsletter
+  - automation
+  - web crawling
+  - content generation
+  - summarization
+  - typescript
