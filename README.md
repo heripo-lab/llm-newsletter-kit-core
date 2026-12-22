@@ -77,17 +77,28 @@ npm i @llm-newsletter-kit/core
 
 The default crawler uses Node.js's built-in `fetch()`, whose bundled undici is updated with Node.js itself. These minimum versions include the fix for [GHSA-xjj6-f33q-929c](https://github.com/advisories/GHSA-xjj6-f33q-929c). Keep your runtime on current security patches; `npm audit` checks npm dependencies and does not audit Node.js itself.
 
-`juice` (used to inline the newsletter CSS) reaches `css-what` through `cheerio` → `cheerio-select`, and the latest `cheerio-select` (2.1.0) still requires `css-what` 6, which has no fix for [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4), [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942), and [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff). npm applies `overrides` only from the root project, so the override in this package does not reach your install. Add it to your application's `package.json` until `cheerio-select` accepts `css-what` 8.1 or later:
+`juice` (used to inline the newsletter CSS) reaches `css-what` through `cheerio` → `cheerio-select`, and the latest `cheerio-select` (2.1.0) still requires `css-what` 6, which has no fix for [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4), [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942), and [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff). `cheerio` 1.2.0 (latest) also requires `parse5` 7, which has no fix for [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84). `juice` imports `cheerio/slim`, which does not load `parse5`, so this package does not reach the affected code, but `npm audit` still reports it.
+
+npm applies `overrides` only from the root project, so the overrides in this package do not reach your install. Add them to your application's `package.json`:
 
 ```json
 {
   "overrides": {
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "cheerio": {
+      "parse5@^7.0.0": "^8.1.1"
+    }
   }
 }
 ```
 
-The 8.x API that `cheerio-select` and `css-select` use is unchanged, and this repository's tests and builds run with it. Without the override, `npm audit --omit=dev` in your application reports these advisories.
+The `parse5@^7.0.0` key replaces only `parse5` 7 requested under `cheerio`. Older `cheerio` versions elsewhere in your tree that need an earlier `parse5` major (for example, `cheerio` 1.0.0-rc.3 with `parse5` 3) keep it.
+
+If your application already has a lockfile, `npm install` alone can keep the old `parse5` 7 entries. Remove the `parse5` 7 entries that `cheerio` uses from `package-lock.json`, delete `node_modules`, and run `npm install` again. Check the result with `npm ls parse5 css-what`.
+
+Remove the `css-what` override once `cheerio-select` accepts `css-what` 8.1 or later, and the `parse5` override once `juice` depends on a `cheerio` release that requires `parse5` 8.1.1 or later.
+
+The APIs that `cheerio`, `cheerio-select`, and `css-select` use still work in these versions, and this repository's tests and builds run with both overrides. Without them, `npm audit --omit=dev` in your application reports these advisories.
 
 ## Quick Start
 
