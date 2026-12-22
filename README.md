@@ -86,13 +86,15 @@ npm applies `overrides` only from the root project, so the overrides in this pac
   "overrides": {
     "css-what": "^8.1.0",
     "cheerio": {
-      "parse5": "^8.1.1"
+      "parse5@^7.0.0": "^8.1.1"
     }
   }
 }
 ```
 
-If your application already has a lockfile, `npm install` alone can keep the old `parse5` 7 entries. Remove every `parse5` 7 entry from `package-lock.json`, delete `node_modules`, and run `npm install` again. Check the result with `npm ls parse5 css-what`.
+The `parse5@^7.0.0` key replaces only `parse5` 7 requested under `cheerio`. Older `cheerio` versions elsewhere in your tree that need an earlier `parse5` major (for example, `cheerio` 1.0.0-rc.3 with `parse5` 3) keep it.
+
+If your application already has a lockfile, `npm install` alone can keep the old `parse5` 7 entries. Remove the `parse5` 7 entries that `cheerio` uses from `package-lock.json`, delete `node_modules`, and run `npm install` again. Check the result with `npm ls parse5 css-what`.
 
 Remove the `css-what` override once `cheerio-select` accepts `css-what` 8.1 or later, and the `parse5` override once `juice` depends on a `cheerio` release that requires `parse5` 8.1.1 or later.
 
