@@ -100,6 +100,56 @@ Remove the `css-what` override once `cheerio-select` accepts `css-what` 8.1 or l
 
 The APIs that `cheerio`, `cheerio-select`, and `css-select` use still work in these versions, and this repository's tests and builds run with both overrides. Without them, `npm audit --omit=dev` in your application reports these advisories.
 
+### `domutils` advisories
+
+`npm audit` also reports `domutils` 3 under `cheerio`, `cheerio-select`, `css-select`, and `htmlparser2` ([GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf), [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr), and four moderate advisories). They are fixed only in `domutils` 4.1.0 or later, which no published `cheerio` or `cheerio-select` accepts yet. This repository leaves them unresolved until those releases are available.
+
+**Do not override `domutils` with version 4 directly.** The audit passes, but rendering a newsletter then throws a `TypeError`, because `cheerio-select` 2.1.0 and `css-select` 5 call `isTag`, which `domutils` 4 no longer exports.
+
+The affected functions process HTML that is very deeply nested or has a very large number of nodes. In our checks, common selectors in the template CSS did not call them, but `:has()` and `:contains()` did. If you need to resolve the advisories before the upstream releases, add a small local module to your application that restores `isTag`:
+
+`domutils-compat/package.json`:
+
+```json
+{
+  "name": "domutils-compat",
+  "version": "4.1.2",
+  "private": true,
+  "type": "module",
+  "exports": "./index.js",
+  "dependencies": {
+    "domhandler": "^5.0.3",
+    "domutils-v4": "npm:domutils@^4.1.2"
+  }
+}
+```
+
+`domutils-compat/index.js`:
+
+```js
+export * from 'domutils-v4';
+export { isTag } from 'domhandler';
+```
+
+Then add it to your application's `package.json` together with the overrides above, and run `npm install`:
+
+```json
+{
+  "dependencies": {
+    "domutils": "file:./domutils-compat"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "cheerio": {
+      "domutils@^3.0.0": "$domutils",
+      "parse5@^7.0.0": "^8.1.1"
+    }
+  }
+}
+```
+
+Check the result with `npm ls domutils` and test your own template. Remove the module, the dependency, and the `domutils` override once `juice` depends on a `cheerio` release that requires `domutils` 4.1 or later.
+
 ## Quick Start
 
 Install the OpenAI adapter for this example:
