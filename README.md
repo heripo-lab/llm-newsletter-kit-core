@@ -77,78 +77,14 @@ npm i @llm-newsletter-kit/core
 
 The default crawler uses Node.js's built-in `fetch()`, whose bundled undici is updated with Node.js itself. These minimum versions include the fix for [GHSA-xjj6-f33q-929c](https://github.com/advisories/GHSA-xjj6-f33q-929c). Keep your runtime on current security patches; `npm audit` checks npm dependencies and does not audit Node.js itself.
 
-`juice` (used to inline the newsletter CSS) reaches `css-what` through `cheerio` → `cheerio-select`, and the latest `cheerio-select` (2.1.0) still requires `css-what` 6, which has no fix for [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4), [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942), and [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff). `cheerio` 1.2.0 (latest) also requires `parse5` 7, which has no fix for [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84). `juice` imports `cheerio/slim`, which does not load `parse5`, so this package does not reach the affected code, but `npm audit` still reports it.
+`juice` (used to inline the newsletter CSS) no longer depends on `cheerio` since 12.3.0, and this package requires `juice` 12.4.0 or later. The `css-what`, `parse5`, and `domutils` workarounds that earlier versions of this README described for the advisories under `cheerio` are no longer needed for this package. If your application added them only for this package, remove them after updating:
 
-npm applies `overrides` only from the root project, so the overrides in this package do not reach your install. Add them to your application's `package.json`:
+- the `css-what` and `cheerio` entries in `overrides`
+- the `domutils-compat` module and the `domutils` dependency that points to it
 
-```json
-{
-  "overrides": {
-    "css-what": "^8.1.0",
-    "cheerio": {
-      "parse5@^7.0.0": "^8.1.1"
-    }
-  }
-}
-```
+Then run `npm install` and check the result with `npm audit --omit=dev`. Keep any entry that another dependency in your application still needs.
 
-The `parse5@^7.0.0` key replaces only `parse5` 7 requested under `cheerio`. Older `cheerio` versions elsewhere in your tree that need an earlier `parse5` major (for example, `cheerio` 1.0.0-rc.3 with `parse5` 3) keep it.
-
-If your application already has a lockfile, `npm install` alone can keep the old `parse5` 7 entries. Remove the `parse5` 7 entries that `cheerio` uses from `package-lock.json`, delete `node_modules`, and run `npm install` again. Check the result with `npm ls parse5 css-what`.
-
-Remove the `css-what` override once `cheerio-select` accepts `css-what` 8.1 or later, and the `parse5` override once `juice` depends on a `cheerio` release that requires `parse5` 8.1.1 or later.
-
-The APIs that `cheerio`, `cheerio-select`, and `css-select` use still work in these versions, and this repository's tests and builds run with both overrides. Without them, `npm audit --omit=dev` in your application reports these advisories.
-
-### `domutils` advisories
-
-`npm audit` also reports `domutils` 3 under `cheerio`, `cheerio-select`, `css-select`, and `htmlparser2` ([GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf), [GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr), and four moderate advisories). They are fixed only in `domutils` 4.1.0 or later, which no published `cheerio` or `cheerio-select` accepts yet. This repository leaves them unresolved until those releases are available.
-
-**Do not override `domutils` with version 4 directly.** The audit passes, but rendering a newsletter then throws a `TypeError`, because `cheerio-select` 2.1.0 and `css-select` 5 call `isTag`, which `domutils` 4 no longer exports.
-
-The affected functions process HTML that is very deeply nested or has a very large number of nodes. In our checks, common selectors in the template CSS did not call them, but `:has()` and `:contains()` did. If you need to resolve the advisories before the upstream releases, add a small local module to your application that restores `isTag`:
-
-`domutils-compat/package.json`:
-
-```json
-{
-  "name": "domutils-compat",
-  "version": "4.1.2",
-  "private": true,
-  "type": "module",
-  "exports": "./index.js",
-  "dependencies": {
-    "domhandler": "^5.0.3",
-    "domutils-v4": "npm:domutils@^4.1.2"
-  }
-}
-```
-
-`domutils-compat/index.js`:
-
-```js
-export * from 'domutils-v4';
-export { isTag } from 'domhandler';
-```
-
-Then add it to your application's `package.json` together with the overrides above, and run `npm install`:
-
-```json
-{
-  "dependencies": {
-    "domutils": "file:./domutils-compat"
-  },
-  "overrides": {
-    "css-what": "^8.1.0",
-    "cheerio": {
-      "domutils@^3.0.0": "$domutils",
-      "parse5@^7.0.0": "^8.1.1"
-    }
-  }
-}
-```
-
-Check the result with `npm ls domutils` and test your own template. Remove the module, the dependency, and the `domutils` override once `juice` depends on a `cheerio` release that requires `domutils` 4.1 or later.
+`juice` 12.4.0 can change the output of some templates: `<style>` tags limited by a `media` attribute are kept instead of inlined, and pseudo-classes such as `:nth-child()` now have the specificity of a class. It also throws an error when HTML elements are nested more than 512 deep. Test your own template after updating, and see the [`juice` 12.4.0 release notes](https://github.com/Automattic/juice/releases/tag/v12.4.0) for details.
 
 ## Quick Start
 
